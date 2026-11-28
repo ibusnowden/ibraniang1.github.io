@@ -1,4 +1,5 @@
-const feed = "https://raw.githubusercontent.com/ibusnowden/ibraniang1.github.io/pretrain-metrics/runs.json";
+const repo = "ibusnowden/ibraniang1.github.io";
+const branch = "pretrain-metrics";
 const dashboard = document.querySelector("#run-dashboard");
 const status = document.querySelector("#feed-status");
 const select = document.querySelector("#run-select");
@@ -6,7 +7,7 @@ const message = document.querySelector("#run-message");
 const panels = [...document.querySelectorAll("[data-series]")];
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
 const compact = new Intl.NumberFormat(undefined, { notation: "compact" });
-const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
 const metrics = {
   loss: { unit: "nats/token", x: "tokens" },
   tok_s: { unit: "tokens/s across all GPUs", x: "tokens" },
@@ -14,6 +15,7 @@ const metrics = {
   log_perplexity: { unit: "nats/token", x: "training_tokens" },
 };
 let runs = [];
+let lastUpdated = 0;
 
 function plot(canvas, points, valueLabel) {
   const width = canvas.clientWidth;
@@ -92,7 +94,7 @@ function renderRun() {
     const points = rows.filter((row) => Number.isFinite(row[key])).map((row) => [row[x], row[key]]);
     const latest = panel.querySelector("[data-latest]");
     const canvas = panel.querySelector("canvas");
-    panel.hidden = message.hidden === false;
+    panel.hidden = !message.hidden;
     canvas.hidden = !points.length;
     if (!points.length) {
       latest.textContent = x === "tokens" ? "Waiting for metrics" : "Waiting for a scored checkpoint";
@@ -105,18 +107,29 @@ function renderRun() {
 
 async function refresh() {
   try {
-    const url = new URL(feed);
-    url.searchParams.set("minute", Math.floor(Date.now() / 60000));
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    let commit;
+    try {
+      const ref = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${branch}`,
+        { signal: AbortSignal.timeout(7000) });
+      if (ref.ok) commit = (await ref.json()).object.sha;
+    } catch {
+      // The branch URL still works when the anonymous GitHub API limit is reached.
+    }
+    const revision = commit ?? `refs/heads/${branch}`;
+    const response = await fetch(`https://raw.githubusercontent.com/${repo}/${revision}/runs.json`,
+      { signal: AbortSignal.timeout(7000) });
     if (!response.ok) throw new Error(`Feed returned ${response.status}`);
     const snapshot = await response.json();
+    const updated = Date.parse(snapshot.updated);
+    if (updated < lastUpdated) return;
+    lastUpdated = updated;
     runs = snapshot.runs;
     if (!runs.length) {
       status.textContent = "No public training runs have been submitted.";
       dashboard.hidden = true;
       return;
     }
-    status.textContent = `Last run update ${date.format(new Date(snapshot.updated))}`;
+    status.textContent = `Last run update ${date.format(updated)}`;
     const selected = select.value;
     select.replaceChildren(...runs.map((run) => new Option(run.name, run.name)));
     const preferred = runs.find((run) => ["Running", "Starting", "Queued"].includes(run.status));
@@ -136,4 +149,6 @@ new MutationObserver(renderRun).observe(document.documentElement, {
   attributes: true, attributeFilter: ["data-theme"],
 });
 refresh();
-window.setInterval(refresh, 60_000);
+window.setInterval(() => {
+  if (!document.hidden) refresh();
+}, 60_000);
