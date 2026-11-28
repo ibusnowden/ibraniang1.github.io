@@ -30,7 +30,7 @@ function plot(canvas, points, valueLabel) {
   const style = getComputedStyle(canvas);
   const text = style.color;
   const grid = style.getPropertyValue("--color-border").trim() || text;
-  const color = document.documentElement.dataset.theme === "dark" ? "#93c5fd" : "#2563eb";
+  const color = style.getPropertyValue("--plot-color").trim() || text;
   const left = 48, right = width - 12, top = 12, bottom = height - 42;
   const [firstX] = points[0];
   const [lastX] = points.at(-1);

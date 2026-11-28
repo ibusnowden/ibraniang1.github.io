@@ -42,6 +42,16 @@
   border-radius: .4rem;
 }
 
+.pretrain-plots [data-series="loss"] { --plot-color: #315676; }
+.pretrain-plots [data-series="tok_s"] { --plot-color: #247063; }
+.pretrain-plots [data-series="bits_per_byte"] { --plot-color: #875b1f; }
+.pretrain-plots [data-series="log_perplexity"] { --plot-color: #785483; }
+
+[data-theme="dark"] .pretrain-plots [data-series="loss"] { --plot-color: #9abbd5; }
+[data-theme="dark"] .pretrain-plots [data-series="tok_s"] { --plot-color: #80bdb0; }
+[data-theme="dark"] .pretrain-plots [data-series="bits_per_byte"] { --plot-color: #d6b272; }
+[data-theme="dark"] .pretrain-plots [data-series="log_perplexity"] { --plot-color: #c6a5d0; }
+
 .c-content .pretrain-plots h2 {
   font: inherit;
   font-weight: 600;
@@ -50,6 +60,7 @@
 
 .c-content .pretrain-plots p {
   margin: 0;
+  color: var(--plot-color);
 }
 
 .pretrain-plots canvas {
