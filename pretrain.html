@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pretraining experiments &middot; Ibra Niang</title>
+
+  <meta name="description" content="H100 benchmarks and training curves from small K3-style model experiments." />
+  <meta name="color-scheme" content="light dark" />
+
+  <script>
+    (function(){
+      try{
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+      }catch(e){}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Benne&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="c-site-container">
+
+    <header class="c-header">
+      <a href="#main-content" class="c-skip-to-content">Skip to content</a>
+      <div class="o-grid">
+        <div class="o-grid__col">
+          <div class="c-header__inner">
+            <div class="c-logo">
+              <a class="c-logo__link" href="index.html">IBRA NIANG</a>
+            </div>
+            <nav class="c-nav-wrap" aria-label="Main Navigation">
+              <ul class="c-nav o-plain-list">
+                <li class="c-nav__item"><a href="index.html" class="c-nav__link">Home</a></li>
+                <li class="c-nav__item"><a href="blog.html" class="c-nav__link">Blog</a></li>
+                <li class="c-nav__item"><a href="reading.html" class="c-nav__link">Reading</a></li>
+                <li class="c-nav__item c-nav__item--hasIcon">
+                  <a href="https://x.com/PaIbraNiang1" target="_blank" rel="noreferrer">
+                    <span class="c-nav__item__icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </span>
+                    <span class="u-hidden-visually">Twitter</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <div class="c-header__actions">
+              <button class="c-theme-toggle" id="themeToggle" type="button" aria-label="Toggle colour theme">
+                <span class="c-nav__item__icon">
+                  <svg class="c-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <svg class="c-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+                </span>
+              </button>
+              <button class="js-nav-toggle c-nav-toggle" type="button" aria-label="Menu">
+                <span class="c-nav-toggle__icon"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="o-wrapper">
+      <div class="o-grid">
+        <div class="o-grid__col o-grid__col--center o-grid__col--9-10-m o-grid__col--2-3-l">
+          <article class="c-content">
+            <header class="c-post-header">
+              <h1 class="c-post-header__title">Pretraining experiments</h1>
+              <p class="c-post-header__excerpt">Benchmarks and training curves for small K3-style models.</p>
+            </header>
+
+            <h2>H100 benchmarks</h2>
+            <figure>
+              <a href="assets/pretrain/h100-benchmarks.png">
+                <img src="assets/pretrain/h100-benchmarks.png" width="1760" height="1280"
+                     alt="Throughput, step time, model FLOPs utilization, and peak memory for 53M, 91M, and 145M active parameter models.">
+              </a>
+              <figcaption>Each run used one H100 and synthetic tokens. The default batch was eight sequences of 2,048 tokens.</figcaption>
+            </figure>
+
+            <section id="training-plots" hidden aria-labelledby="training-plots-title">
+              <h2 id="training-plots-title">Training results</h2>
+              <figure hidden>
+                <a href="assets/pretrain/training-curves.png">
+                  <img data-plot-src="assets/pretrain/training-curves.png" width="1760" height="1280"
+                       alt="Held-out bits per byte, held-out log perplexity, training loss, and throughput by training token count.">
+                </a>
+              </figure>
+              <figure hidden>
+                <a href="assets/pretrain/validation-by-domain.png">
+                  <img data-plot-src="assets/pretrain/validation-by-domain.png" width="1760"
+                       alt="Held-out bits per byte and log perplexity by domain and training token count.">
+                </a>
+              </figure>
+            </section>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <footer class="c-footer">
+      <div class="o-grid">
+        <div class="o-grid__col">
+          <ul class="c-footer-nav o-plain-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="reading.html">Reading</a></li>
+            <li><a href="https://x.com/PaIbraNiang1" target="_blank" rel="noreferrer">Twitter</a></li>
+          </ul>
+          <div class="c-footer-copy">&copy; 2026 Ibra Niang &middot; Memphis, Tennessee &middot; [fname][lname]998[at]gmail.com</div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js" defer></script>
+  <script>
+    const trainingPlots = document.getElementById("training-plots");
+    for (const plot of trainingPlots.querySelectorAll("[data-plot-src]")) {
+      plot.addEventListener("load", () => {
+        plot.closest("figure").hidden = false;
+        trainingPlots.hidden = false;
+      }, { once: true });
+      plot.src = plot.dataset.plotSrc;
+    }
+  </script>
+</body>
+</html>
