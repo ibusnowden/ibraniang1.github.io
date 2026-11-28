@@ -18,7 +18,8 @@
 
 .c-content .pretrain-summary {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
   padding: 0;
   margin-bottom: 1.5rem;
 }

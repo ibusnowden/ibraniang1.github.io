@@ -72,7 +72,7 @@
           <article class="c-content">
             <header class="c-post-header">
               <h1 class="c-post-header__title">Pretraining experiments</h1>
-              <p class="c-post-header__excerpt">Live metrics from cluster jobs training on the round-two corpus. The page checks for updates every minute.</p>
+              <p class="c-post-header__excerpt">Live metrics from pretraining runs. Each run has its own ID, and the page checks for updates every minute.</p>
             </header>
 
             <p id="feed-status" role="status">Connecting to the metrics feed…</p>
@@ -83,8 +83,9 @@
                 <span id="run-status"></span>
               </div>
               <dl class="pretrain-summary">
+                <div><dt>Run ID</dt><dd id="run-id">—</dd></div>
                 <div><dt>Tokens trained</dt><dd id="tokens-trained">—</dd></div>
-                <div><dt>Slurm job</dt><dd id="job-id">—</dd></div>
+                <div id="job-detail" hidden><dt>Slurm job</dt><dd id="job-id">—</dd></div>
               </dl>
               <p id="run-message" hidden></p>
               <div class="pretrain-plots">

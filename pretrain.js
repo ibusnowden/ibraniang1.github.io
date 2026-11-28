@@ -16,6 +16,7 @@ const metrics = {
 };
 let runs = [];
 let lastUpdated = 0;
+const runId = (run) => run.id ?? run.job;
 
 function plot(canvas, points, valueLabel) {
   const width = canvas.clientWidth;
@@ -79,10 +80,12 @@ function plot(canvas, points, valueLabel) {
 }
 
 function renderRun() {
-  const run = runs.find((item) => item.name === select.value);
+  const run = runs.find((item) => runId(item) === select.value);
   if (!run) return;
   document.querySelector("#run-status").textContent = run.status;
-  document.querySelector("#job-id").textContent = run.job;
+  document.querySelector("#run-id").textContent = runId(run);
+  document.querySelector("#job-detail").hidden = !run.job || run.job === runId(run);
+  document.querySelector("#job-id").textContent = run.job ?? "—";
   const tokens = Math.max(run.training.at(-1)?.tokens ?? 0, run.validation.at(-1)?.training_tokens ?? 0);
   document.querySelector("#tokens-trained").textContent = tokens ? number.format(tokens) : "—";
   message.hidden = run.training.length > 0 || run.validation.length > 0;
@@ -125,15 +128,15 @@ async function refresh() {
     lastUpdated = updated;
     runs = snapshot.runs;
     if (!runs.length) {
-      status.textContent = "No public training runs have been submitted.";
+      status.textContent = "No pretraining runs have reported yet.";
       dashboard.hidden = true;
       return;
     }
     status.textContent = `Last run update ${date.format(updated)}`;
-    const selected = select.value;
-    select.replaceChildren(...runs.map((run) => new Option(run.name, run.name)));
-    const preferred = runs.find((run) => ["Running", "Starting", "Queued"].includes(run.status));
-    select.value = runs.some((run) => run.name === selected) ? selected : (preferred ?? runs.at(-1)).name;
+    const selected = new URL(location.href).searchParams.get("run") || select.value;
+    select.replaceChildren(...runs.map((run) => new Option(`${run.name} · ${runId(run)}`, runId(run))));
+    const preferred = runs.findLast((run) => ["Running", "Starting", "Queued"].includes(run.status));
+    select.value = runs.some((run) => runId(run) === selected) ? selected : runId(preferred ?? runs.at(-1));
     dashboard.hidden = false;
     renderRun();
   } catch {
@@ -143,7 +146,12 @@ async function refresh() {
   }
 }
 
-select.addEventListener("change", renderRun);
+select.addEventListener("change", () => {
+  const url = new URL(location.href);
+  url.searchParams.set("run", select.value);
+  history.replaceState(null, "", url);
+  renderRun();
+});
 window.addEventListener("resize", renderRun);
 new MutationObserver(renderRun).observe(document.documentElement, {
   attributes: true, attributeFilter: ["data-theme"],
